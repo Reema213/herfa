@@ -28,9 +28,9 @@
             android:id="@+id/sadu_stripe"
             android:layout_width="match_parent"
             android:layout_height="10dp"
+            android:src="@drawable/sadu_stripe"
             android:scaleType="centerCrop"
-            android:importantForAccessibility="no"
-            tools:background="#2A1E1A" />
+            android:importantForAccessibility="no" />
 
         <!-- شريط وضع المشرف: يطلع بس للمشرف (A2) -->
         <TextView
@@ -51,7 +51,7 @@
             tools:visibility="visible" />
 
         <!-- البحث والفلتر: شغل ممبر 4، يتفعل لما يجهز ملفها -->
-        <!-- <include layout="@layout/layout_search_filter" /> -->
+        <include layout="@layout/layout_search_filter" />
 
         <!-- عنوان القائمة وعدد الحرف (يتغيرون بعد البحث أو الفلتر) -->
         <LinearLayout

@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Herfa App Colors -->
+    <color name="primary">#991B1F</color>
+    <color name="background">#F8F5F0</color>
+    <color name="text_primary">#211915</color>
+    <color name="text_secondary">#65574F</color>
+    <color name="admin_banner">#F3DDDD</color>
+    <color name="accent">#8C6518</color>
+
 </resources>
