@@ -5,6 +5,13 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.widget.TextView;
 
+// Member 4: Search and filter imports
+import android.view.View;
+import android.widget.EditText;
+import android.widget.Button;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
+
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
@@ -23,6 +30,12 @@ public class MainActivity extends AppCompatActivity {
     private CraftListAdapter mAdapter;
     private TextView mCraftCount;
     private List<Craft> mAllCrafts = new ArrayList<>(); // Full list, kept for search and filter.
+
+    // Member 4: Search and filter
+    private TextView mListTitle;
+    private TextView mEmptyMessage;
+    private String mSearchText = "";
+    private String mRegion;
 
     /** Sets up the toolbar, the list, and the link to the database. */
     @Override
@@ -49,12 +62,70 @@ public class MainActivity extends AppCompatActivity {
         mAdapter = new CraftListAdapter(this, this::openCraftDetail);
         recyclerView.setAdapter(mAdapter);
 
+        // Member 4: Search and filter views
+        mListTitle = listTitle;
+        mEmptyMessage = findViewById(R.id.empty_message);
+        mEmptyMessage.setText(R.string.no_results);
+
+        EditText searchEditText = findViewById(R.id.searchEditText);
+        Button searchButton = findViewById(R.id.searchButton);
+        RadioGroup regionRadioGroup = findViewById(R.id.regionRadioGroup);
+
+        mRegion = getString(R.string.region_all);
+
+        // Member 4: Search button
+        searchButton.setOnClickListener(v -> {
+            mSearchText = searchEditText.getText().toString().trim();
+            applyFilters();
+        });
+
+        // Member 4: Region filter
+        regionRadioGroup.setOnCheckedChangeListener((group, checkedId) -> {
+            RadioButton selectedRegion = group.findViewById(checkedId);
+
+            if (selectedRegion != null) {
+                mRegion = selectedRegion.getText().toString();
+                applyFilters();
+            }
+        });
+
         // Watch the crafts; the list updates by itself after add, edit, or delete (FR1).
         CraftViewModel viewModel = new ViewModelProvider(this).get(CraftViewModel.class);
         viewModel.getAllCrafts().observe(this, crafts -> {
             mAllCrafts = crafts;
-            showCrafts(crafts);
+            applyFilters(); // Member 4: Keep search and filter after database updates.
         });
+    }
+
+    // Member 4: Returns and displays matching crafts.
+    private void applyFilters() {
+
+        List<Craft> results = CraftFilter.apply(
+                mAllCrafts, mSearchText, mRegion);
+
+        showCrafts(results);
+
+        // Update the list title.
+        if (!mRegion.equals(getString(R.string.region_all))) {
+
+            mListTitle.setText(getString(
+                    R.string.filtered_crafts, mRegion));
+
+        } else if (!mSearchText.isEmpty()) {
+
+            mListTitle.setText(R.string.search_results);
+
+        } else {
+
+            mListTitle.setText(R.string.all_crafts);
+        }
+
+        // Show a message when no results are found.
+        if (results.isEmpty()) {
+            mEmptyMessage.setVisibility(View.VISIBLE);
+        } else {
+            mEmptyMessage.setVisibility(View.GONE);
+        }
     }
 
     /** Shows a list of crafts and updates the count. Search and filter call this too. */

@@ -22,4 +22,10 @@
     <string name="all_crafts">جميع الحرف</string>
     <string name="craft_count">عدد الحرف: %d</string>
     <string name="admin_banner">وضع المشرف مفعّل: يمكنك الإضافة والتعديل والحذف</string>
+    <string name="search_hint">ابحث عن حرفة</string>
+    <string name="search_button">بحث</string>
+    <string name="region_all">الكل</string>
+    <string name="no_results">لا توجد نتائج</string>
+    <string name="filtered_crafts">حرف المنطقة %1$s</string>
+    <string name="search_results">نتائج البحث</string>
 </resources>

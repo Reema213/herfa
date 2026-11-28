@@ -6,7 +6,8 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FBF6F0"
+    android:layoutDirection="rtl"
+    android:background="@color/background"
     tools:context=".MainActivity">
 
     <LinearLayout
@@ -19,11 +20,11 @@
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            android:background="#8E1A22"
+            android:background="@color/primary"
             app:title="@string/app_name"
-            app:titleTextColor="@android:color/white" />
+            app:titleTextColor="@color/white" />
 
-        <!-- خط السدو: ممبر 4 تضيف الصورة في android:src -->
+        <!-- خط السدو -->
         <ImageView
             android:id="@+id/sadu_stripe"
             android:layout_width="match_parent"
@@ -38,23 +39,22 @@
             android:text="@string/admin_banner"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="#F3E4E2"
+            android:background="@color/admin_banner"
             android:paddingStart="16dp"
             android:paddingTop="8dp"
             android:paddingEnd="16dp"
             android:paddingBottom="8dp"
             android:textAlignment="viewStart"
-            android:textColor="#8E1A22"
+            android:textColor="@color/primary"
             android:textSize="13sp"
             android:textStyle="bold"
             android:visibility="gone"
-            tools:text="وضع المشرف مفعّل: يمكنك الإضافة والتعديل والحذف"
             tools:visibility="visible" />
 
-        <!-- البحث والفلتر: شغل ممبر 4، يتفعل لما يجهز ملفها -->
+        <!-- البحث والفلتر: Member 4 -->
         <include layout="@layout/layout_search_filter" />
 
-        <!-- عنوان القائمة وعدد الحرف (يتغيرون بعد البحث أو الفلتر) -->
+        <!-- عنوان القائمة وعدد الحرف -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -71,7 +71,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:textAlignment="viewStart"
-                android:textColor="#2A1E1A"
+                android:textColor="@color/text_primary"
                 android:textSize="18sp"
                 android:textStyle="bold"
                 tools:text="جميع الحرف" />
@@ -80,23 +80,25 @@
                 android:id="@+id/craft_count"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="#6B5E57"
+                android:textColor="@color/text_secondary"
                 android:textSize="13sp"
                 tools:text="عدد الحرف: ٤" />
+
         </LinearLayout>
 
-        <!-- رسالة لما ما تطلع نتائج بحث (ممبر 4 تتحكم فيها) -->
+        <!-- رسالة عدم وجود نتائج: Member 4 -->
         <TextView
             android:id="@+id/empty_message"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="32dp"
             android:gravity="center"
+            android:text="@string/no_results"
+            android:textColor="@color/text_secondary"
             android:textSize="15sp"
-            android:visibility="gone"
-            tools:text="ما فيه حرفة بهذا الاسم" />
+            android:visibility="gone" />
 
-        <!-- قائمة الحرف: كل عنصر فيها هو item_craft.xml (Lab 9) -->
+        <!-- قائمة الحرف (Lab 9) -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recyclerview"
             android:layout_width="match_parent"
@@ -107,9 +109,10 @@
             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
             tools:itemCount="4"
             tools:listitem="@layout/item_craft" />
+
     </LinearLayout>
 
-    <!-- زر + للمشرف بس، مخفي بالبداية (A2) -->
+    <!-- زر + للمشرف بس (A2) -->
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fab"
         android:layout_width="wrap_content"
@@ -119,8 +122,8 @@
         android:src="@android:drawable/ic_input_add"
         android:contentDescription="@string/add_craft"
         android:visibility="gone"
-        app:backgroundTint="#8C6518"
-        app:tint="@android:color/white"
+        app:backgroundTint="@color/accent"
+        app:tint="@color/white"
         tools:visibility="visible" />
 
 </FrameLayout>
