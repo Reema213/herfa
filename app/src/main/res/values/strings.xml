@@ -40,4 +40,10 @@
     <string name="detail_delete_title">حذف هذه الحرفة</string>
     <string name="detail_delete_message">سيتم حذف هذه الحرفة من الكتالوج نهائيًا، ولا يمكن التراجع عن ذلك.</string>
     <string name="detail_cancel">إلغاء</string>
+    <string name="search_hint">ابحث عن حرفة</string>
+    <string name="search_button">بحث</string>
+    <string name="region_all">الكل</string>
+    <string name="no_results">لا توجد نتائج</string>
+    <string name="filtered_crafts">حرف المنطقة %1$s</string>
+    <string name="search_results">نتائج البحث</string>
 </resources>
