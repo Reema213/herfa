@@ -15,7 +15,7 @@
         android:layout_height="120dp"
         android:layout_gravity="center_horizontal"
         android:contentDescription="@string/craft_image"
-        android:src="@drawable/ic_launcher_foreground" />
+        android:src="@android:drawable/ic_menu_gallery" />
 
     <EditText
         android:id="@+id/edit_name"
