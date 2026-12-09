@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Herfa</string>
+    <string name="app_name">حرفة</string>
     <string name="craft_image">صورة الحرفة</string>
     <string name="hint_craft_name">اسم الحرفة</string>
     <string name="hint_craft_description">وصف الحرفة</string>

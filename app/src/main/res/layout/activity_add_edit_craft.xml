@@ -1,95 +1,134 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Add and edit craft form (A4, A5) -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
+    android:layoutDirection="rtl"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="16dp"
+    android:background="@color/background"
     tools:context=".AddEditCraftActivity">
 
+    <!-- App bar with the screen title and a back arrow -->
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/primary"
+        android:theme="@style/ThemeOverlay.Material3.Dark.ActionBar"
+        app:titleTextAppearance="@style/ToolbarTitle"
+        app:titleTextColor="@color/white" />
+
     <ImageView
-        android:id="@+id/image_craft"
-        android:layout_width="120dp"
-        android:layout_height="120dp"
-        android:layout_gravity="center_horizontal"
-        android:contentDescription="@string/craft_image"
-        android:src="@drawable/ic_launcher_foreground" />
-
-    <EditText
-        android:id="@+id/edit_name"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:hint="@string/hint_craft_name"
-        android:inputType="text" />
+        android:layout_height="10dp"
+        android:src="@drawable/sadu_stripe"
+        android:scaleType="centerCrop"
+        android:importantForAccessibility="no" />
 
-    <EditText
-        android:id="@+id/edit_description"
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:gravity="top|start"
-        android:hint="@string/hint_craft_description"
-        android:inputType="textMultiLine"
-        android:minLines="3" />
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
-    <EditText
-        android:id="@+id/edit_tools"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:hint="@string/hint_craft_tools"
-        android:inputType="text" />
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:text="@string/label_region"
-        android:textStyle="bold" />
-
-    <RadioGroup
-        android:id="@+id/radio_group_region"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content">
-
-        <RadioButton
-            android:id="@+id/radio_east"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/region_east" />
+            android:orientation="vertical"
+            android:padding="16dp">
 
-        <RadioButton
-            android:id="@+id/radio_central"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/region_central" />
+            <ImageView
+                android:id="@+id/image_craft"
+                android:layout_width="120dp"
+                android:layout_height="120dp"
+                android:layout_gravity="center_horizontal"
+                android:scaleType="centerCrop"
+                android:contentDescription="@string/craft_image"
+                android:src="@drawable/default_craft" />
 
-        <RadioButton
-            android:id="@+id/radio_west"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/region_west" />
+            <EditText
+                android:id="@+id/edit_name"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:hint="@string/hint_craft_name"
+                android:importantForAutofill="no"
+                android:inputType="text" />
 
-        <RadioButton
-            android:id="@+id/radio_south"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/region_south" />
+            <EditText
+                android:id="@+id/edit_description"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="top|start"
+                android:hint="@string/hint_craft_description"
+                android:importantForAutofill="no"
+                android:inputType="textMultiLine"
+                android:minLines="3" />
 
-        <RadioButton
-            android:id="@+id/radio_north"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/region_north" />
-    </RadioGroup>
+            <EditText
+                android:id="@+id/edit_tools"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:hint="@string/hint_craft_tools"
+                android:importantForAutofill="no"
+                android:inputType="text" />
 
-    <Button
-        android:id="@+id/button_save"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:text="@string/button_save" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/label_region"
+                android:textColor="@color/text_primary"
+                android:textStyle="bold" />
+
+            <RadioGroup
+                android:id="@+id/radio_group_region"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <RadioButton
+                    android:id="@+id/radio_east"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/region_east" />
+
+                <RadioButton
+                    android:id="@+id/radio_central"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/region_central" />
+
+                <RadioButton
+                    android:id="@+id/radio_west"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/region_west" />
+
+                <RadioButton
+                    android:id="@+id/radio_south"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/region_south" />
+
+                <RadioButton
+                    android:id="@+id/radio_north"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/region_north" />
+            </RadioGroup>
+
+            <Button
+                android:id="@+id/button_save"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/button_save" />
+
+        </LinearLayout>
+    </ScrollView>
 
 </LinearLayout>

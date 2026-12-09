@@ -22,6 +22,7 @@
             android:layout_height="?attr/actionBarSize"
             android:background="@color/primary"
             app:title="@string/app_name"
+            app:titleTextAppearance="@style/ToolbarTitle"
             app:titleTextColor="@color/white" />
 
         <!-- خط السدو -->

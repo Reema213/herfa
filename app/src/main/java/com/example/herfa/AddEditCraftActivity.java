@@ -15,6 +15,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.appcompat.widget.Toolbar;
 
 // Add and edit form for a craft (screens A4 and A5): without a craft id it adds, with one it edits.
 public class AddEditCraftActivity extends AppCompatActivity {
@@ -59,6 +60,13 @@ public class AddEditCraftActivity extends AppCompatActivity {
         mViewModel = new ViewModelProvider(this).get(CraftViewModel.class);
         mCraftId = getIntent().getIntExtra(EXTRA_CRAFT_ID, -1);
 
+        // App bar with a back arrow (Lab 6).
+        Toolbar toolbar = findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
+
         if (mCraftId == -1) {
             setTitle(R.string.add_craft);
         } else {
@@ -92,6 +100,12 @@ public class AddEditCraftActivity extends AppCompatActivity {
         outState.putString(STATE_TOOLS, mEditTools.getText().toString());
         outState.putInt(STATE_REGION, mRadioRegion.getCheckedRadioButtonId());
         outState.putString(STATE_IMAGE_PATH, mImagePath);
+    }
+    // The back arrow in the app bar closes the form.
+    @Override
+    public boolean onSupportNavigateUp() {
+        finish();
+        return true;
     }
 
     // Loads the craft being edited from the database once and fills the form (Lab 9).
