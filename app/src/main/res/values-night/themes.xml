@@ -15,6 +15,10 @@
         <item name="android:statusBarColor">@color/primary</item>
         <item name="android:navigationBarColor">@color/background</item>
 
+        <!-- App font for every screen -->
+        <item name="android:fontFamily">@font/ibm_plex_sans_arabic</item>
+        <item name="fontFamily">@font/ibm_plex_sans_arabic</item>
+
     </style>
 
 </resources>

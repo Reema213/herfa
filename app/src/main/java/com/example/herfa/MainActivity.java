@@ -1,8 +1,13 @@
 package com.example.herfa;
 
+import android.content.Intent;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.TextView;
 
 // Member 4: Search and filter imports
@@ -23,21 +28,31 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
 import java.util.List;
-
+import android.view.KeyEvent;
 /** The catalog screen (U1 and A2): shows every craft and opens its details. */
 public class MainActivity extends AppCompatActivity {
+
+    // Keys for keeping the search when the phone rotates (Lab 5).
+    private static final String KEY_SEARCH = "search_text";
+    private static final String KEY_REGION = "region";
 
     private CraftListAdapter mAdapter;
     private TextView mCraftCount;
     private List<Craft> mAllCrafts = new ArrayList<>(); // Full list, kept for search and filter.
 
+    // Admin mode views (A2)
+    private TextView mAdminBanner;
+    private View mFab;
+    private Menu mMenu;
+
     // Member 4: Search and filter
     private TextView mListTitle;
     private TextView mEmptyMessage;
+    private EditText mSearchEditText;
     private String mSearchText = "";
     private String mRegion;
 
-    /** Sets up the toolbar, the list, and the link to the database. */
+    /** Sets up the toolbar, the list, search and filter, and the link to the database. */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -53,9 +68,15 @@ public class MainActivity extends AppCompatActivity {
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
 
-        TextView listTitle = findViewById(R.id.list_title);
-        listTitle.setText(R.string.all_crafts);
+        mListTitle = findViewById(R.id.list_title);
+        mListTitle.setText(R.string.all_crafts);
         mCraftCount = findViewById(R.id.craft_count);
+
+        // Admin banner and the + button, hidden until the PIN is entered.
+        mAdminBanner = findViewById(R.id.admin_banner);
+        mFab = findViewById(R.id.fab);
+        mFab.setOnClickListener(v ->
+                startActivity(new Intent(this, AddEditCraftActivity.class)));
 
         // The list: one card per craft (Lab 9).
         RecyclerView recyclerView = findViewById(R.id.recyclerview);
@@ -63,23 +84,55 @@ public class MainActivity extends AppCompatActivity {
         recyclerView.setAdapter(mAdapter);
 
         // Member 4: Search and filter views
-        mListTitle = listTitle;
         mEmptyMessage = findViewById(R.id.empty_message);
         mEmptyMessage.setText(R.string.no_results);
 
-        EditText searchEditText = findViewById(R.id.searchEditText);
+        mSearchEditText = findViewById(R.id.searchEditText);
         Button searchButton = findViewById(R.id.searchButton);
         RadioGroup regionRadioGroup = findViewById(R.id.regionRadioGroup);
 
         mRegion = getString(R.string.region_all);
 
-        // Member 4: Search button
-        searchButton.setOnClickListener(v -> {
-            mSearchText = searchEditText.getText().toString().trim();
-            applyFilters();
+        // Bring back the search and region after the phone rotates (Lab 5).
+        if (savedInstanceState != null) {
+            mSearchText = savedInstanceState.getString(KEY_SEARCH, "");
+            mRegion = savedInstanceState.getString(KEY_REGION, mRegion);
+        }
+
+        // Search with the button.
+        searchButton.setOnClickListener(v -> runSearch());
+
+        // Search with the search key on the phone keyboard, or Enter on a real keyboard.
+        mSearchEditText.setOnEditorActionListener((v, actionId, event) -> {
+            boolean searchKey = actionId == EditorInfo.IME_ACTION_SEARCH;
+            boolean enterKey = event != null
+                    && event.getKeyCode() == KeyEvent.KEYCODE_ENTER
+                    && event.getAction() == KeyEvent.ACTION_DOWN;
+            if (searchKey || enterKey) {
+                runSearch();
+                return true;
+            }
+            return false;
         });
 
-        // Member 4: Region filter
+        // When the search box is cleared, show all crafts again.
+        mSearchEditText.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) { }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                if (s.toString().trim().isEmpty() && !mSearchText.isEmpty()) {
+                    mSearchText = "";
+                    applyFilters();
+                }
+            }
+        });
+
+        // Member 4: Region filter (Lab 7)
         regionRadioGroup.setOnCheckedChangeListener((group, checkedId) -> {
             RadioButton selectedRegion = group.findViewById(checkedId);
 
@@ -95,6 +148,36 @@ public class MainActivity extends AppCompatActivity {
             mAllCrafts = crafts;
             applyFilters(); // Member 4: Keep search and filter after database updates.
         });
+    }
+
+    /** Keeps the screen in the right mode after coming back from another screen. */
+    @Override
+    protected void onResume() {
+        super.onResume();
+        updateAdminMode();
+    }
+
+    /** Saves the search and region so they survive rotation (Lab 5). */
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString(KEY_SEARCH, mSearchText);
+        outState.putString(KEY_REGION, mRegion);
+    }
+
+    /** Reads the search box, filters the list, and hides the keyboard. */
+    private void runSearch() {
+        mSearchText = mSearchEditText.getText().toString().trim();
+        applyFilters();
+        hideKeyboard();
+    }
+
+    /** Closes the keyboard so it does not cover the results. */
+    private void hideKeyboard() {
+        InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+        if (imm != null) {
+            imm.hideSoftInputFromWindow(mSearchEditText.getWindowToken(), 0);
+        }
     }
 
     // Member 4: Returns and displays matching crafts.
@@ -136,26 +219,44 @@ public class MainActivity extends AppCompatActivity {
 
     /** Opens the detail screen for the tapped craft (Lab 3). */
     private void openCraftDetail(Craft craft) {
-        // Turn on after Member 3's CraftDetailActivity is merged into main:
-        // Intent intent = new Intent(this, CraftDetailActivity.class);
-        // intent.putExtra("craft_id", craft.getId());
-        // startActivity(intent);
+        Intent intent = new Intent(this, CraftDetailActivity.class);
+        intent.putExtra("craft_id", craft.getId());
+        intent.putExtra("is_admin", AdminSession.isAdmin(this));
+        startActivity(intent);
     }
 
     /** Adds the lock icon to the toolbar (Lab 6). */
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_main, menu);
+        mMenu = menu;
+        updateAdminMode();
         return true;
     }
 
-    /** Handles a tap on the lock icon. */
+    /** Lock tapped: opens the PIN dialog, or leaves admin mode if already in it. */
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == R.id.action_lock) {
-            // Member 5's PIN dialog opens here (week 4).
+            if (AdminSession.isAdmin(this)) {
+                AdminSession.logout(this);
+                updateAdminMode();
+            } else {
+                PinDialog.show(this, this::updateAdminMode);
+            }
             return true;
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    /** Shows or hides the admin banner and the + button, and swaps the lock icon (A2). */
+    private void updateAdminMode() {
+        boolean admin = AdminSession.isAdmin(this);
+        mAdminBanner.setVisibility(admin ? View.VISIBLE : View.GONE);
+        mFab.setVisibility(admin ? View.VISIBLE : View.GONE);
+        if (mMenu != null) {
+            mMenu.findItem(R.id.action_lock)
+                    .setIcon(admin ? R.drawable.ic_lock_open : R.drawable.ic_lock);
+        }
     }
 }

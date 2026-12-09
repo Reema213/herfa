@@ -15,8 +15,19 @@
         <item name="android:statusBarColor">@color/primary</item>
         <item name="android:navigationBarColor">@color/background</item>
 
+        <!-- App font for every screen -->
+        <item name="android:fontFamily">@font/ibm_plex_sans_arabic</item>
+        <item name="fontFamily">@font/ibm_plex_sans_arabic</item>
+
     </style>
 
     <style name="Theme.Herfa" parent="Base.Theme.Herfa" />
+
+    <!-- Toolbar title: app font, bold -->
+    <style name="ToolbarTitle" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFamily">@font/ibm_plex_sans_arabic</item>
+        <item name="fontFamily">@font/ibm_plex_sans_arabic</item>
+        <item name="android:textStyle">bold</item>
+    </style>
 
 </resources>

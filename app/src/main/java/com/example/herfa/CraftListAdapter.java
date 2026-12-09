@@ -73,7 +73,7 @@ public class CraftListAdapter extends RecyclerView.Adapter<CraftListAdapter.Craf
                 return id;
             }
         }
-        return android.R.drawable.ic_menu_gallery;
+        return R.drawable.default_craft;
     }
 
     /** Holds the views of one card so they are found only once. */

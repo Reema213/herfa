@@ -146,7 +146,7 @@ public class CraftDetailActivity extends AppCompatActivity {
             imgCraft.setImageResource(imageId);
         } else {
             imgCraft.setImageResource(
-                    android.R.drawable.ic_menu_gallery);
+                    R.drawable.default_craft);
         }
     }
     private void showDeleteDialog() {
