@@ -1,6 +1,10 @@
 package com.example.herfa;
 
+import android.Manifest;
+import android.annotation.SuppressLint;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.location.Location;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -9,6 +13,7 @@ import android.view.MenuItem;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.TextView;
+import android.widget.Toast;
 
 // Member 4: Search and filter imports
 import android.view.View;
@@ -18,23 +23,34 @@ import android.widget.RadioButton;
 import android.widget.RadioGroup;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.gms.location.FusedLocationProviderClient;
+import com.google.android.gms.location.LocationServices;
+import com.google.android.gms.location.Priority;
+
 import java.util.ArrayList;
 import java.util.List;
 import android.view.KeyEvent;
+
 /** The catalog screen (U1 and A2): shows every craft and opens its details. */
 public class MainActivity extends AppCompatActivity {
 
     // Keys for keeping the search when the phone rotates (Lab 5).
     private static final String KEY_SEARCH = "search_text";
     private static final String KEY_REGION = "region";
+
+    // Request code for the location permission (Lab 12).
+    private static final int REQUEST_LOCATION = 1;
 
     private CraftListAdapter mAdapter;
     private TextView mCraftCount;
@@ -51,6 +67,10 @@ public class MainActivity extends AppCompatActivity {
     private EditText mSearchEditText;
     private String mSearchText = "";
     private String mRegion;
+    private RadioGroup mRegionRadioGroup;
+
+    // Location Services: finds the user's region (Lab 12).
+    private FusedLocationProviderClient mLocationClient;
 
     /** Sets up the toolbar, the list, search and filter, and the link to the database. */
     @Override
@@ -89,7 +109,7 @@ public class MainActivity extends AppCompatActivity {
 
         mSearchEditText = findViewById(R.id.searchEditText);
         Button searchButton = findViewById(R.id.searchButton);
-        RadioGroup regionRadioGroup = findViewById(R.id.regionRadioGroup);
+        mRegionRadioGroup = findViewById(R.id.regionRadioGroup);
 
         mRegion = getString(R.string.region_all);
 
@@ -133,7 +153,7 @@ public class MainActivity extends AppCompatActivity {
         });
 
         // Member 4: Region filter (Lab 7)
-        regionRadioGroup.setOnCheckedChangeListener((group, checkedId) -> {
+        mRegionRadioGroup.setOnCheckedChangeListener((group, checkedId) -> {
             RadioButton selectedRegion = group.findViewById(checkedId);
 
             if (selectedRegion != null) {
@@ -141,6 +161,9 @@ public class MainActivity extends AppCompatActivity {
                 applyFilters();
             }
         });
+
+        // Location Services client, used by the "my region" button (Lab 12).
+        mLocationClient = LocationServices.getFusedLocationProviderClient(this);
 
         // Watch the crafts; the list updates by itself after add, edit, or delete (FR1).
         CraftViewModel viewModel = new ViewModelProvider(this).get(CraftViewModel.class);
@@ -246,7 +269,98 @@ public class MainActivity extends AppCompatActivity {
             }
             return true;
         }
+        if (item.getItemId() == R.id.action_my_region) {
+            findMyRegion();
+            return true;
+        }
         return super.onOptionsItemSelected(item);
+    }
+
+    /**
+     * Gets the phone's current location with Location Services (Lab 12) and selects the user's region.
+     * Asks for the location permission first if it was not given yet.
+     */
+    @SuppressLint("MissingPermission") // The permission is checked at the top of this method.
+    private void findMyRegion() {
+        boolean fine = ContextCompat.checkSelfPermission(this,
+                Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+        boolean coarse = ContextCompat.checkSelfPermission(this,
+                Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+
+        // Ask for both: Android shows one dialog where the user picks precise or approximate.
+        if (!fine && !coarse) {
+            ActivityCompat.requestPermissions(this, new String[]{
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION}, REQUEST_LOCATION);
+            return;
+        }
+
+        // Let the user know the button worked while we wait for the location.
+        Toast.makeText(this, R.string.location_searching, Toast.LENGTH_SHORT).show();
+
+        // Precise permission lets the phone use GPS; approximate uses Wi-Fi and the network.
+        int priority = fine ? Priority.PRIORITY_HIGH_ACCURACY
+                : Priority.PRIORITY_BALANCED_POWER_ACCURACY;
+
+        mLocationClient.getCurrentLocation(priority, null)
+                .addOnSuccessListener(this, location -> {
+                    if (location != null) {
+                        showRegionFor(location);
+                    } else {
+                        Toast.makeText(this, R.string.location_unknown,
+                                Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .addOnFailureListener(this, e ->
+                        Toast.makeText(this, R.string.location_unknown,
+                                Toast.LENGTH_SHORT).show());
+    }
+
+    /** Called after the user answers the permission dialog. */
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions,
+                                           @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQUEST_LOCATION) {
+            boolean granted = false;
+            for (int result : grantResults) {
+                if (result == PackageManager.PERMISSION_GRANTED) {
+                    granted = true;
+                }
+            }
+            if (granted) {
+                findMyRegion();
+            } else {
+                Toast.makeText(this, R.string.location_denied, Toast.LENGTH_LONG).show();
+            }
+        }
+    }
+
+    /** Turns a location into one of the five regions and selects it in the filter. */
+    private void showRegionFor(Location location) {
+        int regionName = RegionLocator.regionFor(location.getLatitude(), location.getLongitude());
+        if (regionName == 0) {
+            Toast.makeText(this, R.string.location_outside, Toast.LENGTH_LONG).show();
+            return;
+        }
+        // Checking the radio button runs the region filter above.
+        mRegionRadioGroup.check(radioIdFor(regionName));
+        Toast.makeText(this, getString(R.string.my_region_found, getString(regionName)),
+                Toast.LENGTH_SHORT).show();
+    }
+
+    /** Returns the filter button that matches a region name. */
+    private int radioIdFor(int regionName) {
+        if (regionName == R.string.region_east) {
+            return R.id.radioEast;
+        } else if (regionName == R.string.region_central) {
+            return R.id.radioCentral;
+        } else if (regionName == R.string.region_west) {
+            return R.id.radioWest;
+        } else if (regionName == R.string.region_south) {
+            return R.id.radioSouth;
+        }
+        return R.id.radioNorth;
     }
 
     /** Shows or hides the admin banner and the + button, and swaps the lock icon (A2). */

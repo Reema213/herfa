@@ -1,7 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- قائمة شريط الكتالوج: فيها أيقونة القفل لوضع المشرف (Lab 6) -->
+<!-- قائمة شريط الكتالوج: زر منطقتي (Lab 12) وأيقونة القفل لوضع المشرف (Lab 6) -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/action_my_region"
+        android:title="@string/my_region"
+        android:icon="@drawable/ic_my_location"
+        app:showAsAction="always" />
 
     <item
         android:id="@+id/action_lock"
