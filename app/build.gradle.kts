@@ -45,4 +45,6 @@ dependencies {
     // ViewModel and LiveData (Lab 9)
     implementation("androidx.lifecycle:lifecycle-viewmodel:2.6.2")
     implementation("androidx.lifecycle:lifecycle-livedata:2.6.2")
+    // Location Services (Lab 12)
+    implementation("com.google.android.gms:play-services-location:21.3.0")
 }

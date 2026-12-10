@@ -46,4 +46,10 @@
     <string name="no_results">لا توجد نتائج</string>
     <string name="filtered_crafts">حرف المنطقة %1$s</string>
     <string name="search_results">نتائج البحث</string>
+    <string name="my_region">حرف منطقتي</string>
+    <string name="my_region_found">منطقتك: %s</string>
+    <string name="location_denied">نحتاج إذن الموقع عشان نعرف منطقتك</string>
+    <string name="location_unknown">ما قدرنا نعرف موقعك، حاول مرة ثانية</string>
+    <string name="location_outside">موقعك خارج المملكة</string>
+    <string name="location_searching">جاري تحديد موقعك…</string>
 </resources>
