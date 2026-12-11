@@ -8,7 +8,7 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:layoutDirection="rtl"
-    android:background="#F8F5F0"
+    android:background="@color/background"
     tools:context=".CraftDetailActivity">
 
     <LinearLayout
@@ -16,7 +16,7 @@
         android:layout_height="56dp"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:background="#991B1F">
+        android:background="@color/primary">
 
         <ImageButton
             android:id="@+id/btnBack"
@@ -51,10 +51,10 @@
         android:id="@+id/adminBanner"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#F3DDDD"
+        android:background="@color/admin_banner"
         android:padding="8dp"
         android:text="@string/detail_admin_mode"
-        android:textColor="#991B1F"
+        android:textColor="@color/primary"
         android:textSize="12sp"
         android:visibility="gone" />
 
@@ -74,7 +74,7 @@
                 android:layout_height="220dp"
                 android:scaleType="centerCrop"
                 android:contentDescription="@string/detail_image"
-                tools:src="@drawable/sadu" />
+                tools:src="@drawable/default_craft" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -86,7 +86,7 @@
                     android:id="@+id/txtCraftName"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textColor="#211915"
+                    android:textColor="@color/text_primary"
                     android:textSize="24sp"
                     android:textStyle="bold"
                     tools:text="السدو" />
@@ -96,7 +96,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:textColor="#991B1F"
+                    android:textColor="@color/primary"
                     android:textSize="14sp"
                     tools:text="المنطقة: الشمالية" />
 
@@ -105,7 +105,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="20dp"
                     android:text="@string/detail_description"
-                    android:textColor="#991B1F"
+                    android:textColor="@color/primary"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -114,7 +114,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:textColor="#65574F"
+                    android:textColor="@color/text_secondary"
                     android:textSize="15sp"
                     android:lineSpacingExtra="5dp"
                     tools:text="نسيج يدوي تقليدي تصنعه النساء من صوف الأغنام ووبر الإبل، ويتميز بنقوشه الهندسية وألوانه الزاهية." />
@@ -130,7 +130,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/detail_tools"
-                        android:textColor="#991B1F"
+                        android:textColor="@color/primary"
                         android:textSize="16sp"
                         android:textStyle="bold" />
 
@@ -139,7 +139,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
-                        android:textColor="#65574F"
+                        android:textColor="@color/text_secondary"
                         android:textSize="15sp"
                         tools:text="النول الأرضي، المغزل، الصوف" />
 
@@ -166,7 +166,7 @@
             android:layout_height="48dp"
             android:layout_weight="1"
             android:layout_marginEnd="8dp"
-            android:backgroundTint="#991B1F"
+            android:backgroundTint="@color/primary"
             android:text="@string/detail_edit"
             android:textColor="@color/white" />
 
@@ -175,7 +175,7 @@
             android:layout_width="0dp"
             android:layout_height="48dp"
             android:layout_weight="1"
-            android:backgroundTint="#211915"
+            android:backgroundTint="@color/text_primary"
             android:text="@string/detail_delete"
             android:textColor="@color/white" />
 
