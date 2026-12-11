@@ -7,16 +7,17 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
+import android.content.Intent;
+import android.widget.Button;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.app.AlertDialog;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
-import android.content.Intent;
-import android.widget.Button;
-import androidx.appcompat.app.AlertDialog;
 
 public class CraftDetailActivity extends AppCompatActivity {
 
@@ -24,6 +25,9 @@ public class CraftDetailActivity extends AppCompatActivity {
     private TextView txtCraftName, txtRegion;
     private TextView txtDescription, txtTools;
     private LinearLayout toolsSection;
+
+    private LinearLayout adminButtons;
+    private TextView adminBanner;
 
     private CraftViewModel viewModel;
     private Craft currentCraft;
@@ -51,34 +55,44 @@ public class CraftDetailActivity extends AppCompatActivity {
         toolsSection = findViewById(R.id.toolsSection);
 
         ImageButton btnBack = findViewById(R.id.btnBack);
-
-        btnBack.setOnClickListener(v -> finish());
         ImageButton btnShare = findViewById(R.id.btnShare);
         Button btnEdit = findViewById(R.id.btnEdit);
         Button btnDelete = findViewById(R.id.btnDelete);
 
-        LinearLayout adminButtons = findViewById(R.id.adminButtons);
-        TextView adminBanner = findViewById(R.id.adminBanner);
+        adminButtons = findViewById(R.id.adminButtons);
+        adminBanner = findViewById(R.id.adminBanner);
 
-// Check admin mode
-        boolean isAdmin = getIntent().getBooleanExtra("is_admin", false);
+        btnBack.setOnClickListener(v -> finish());
 
-        if (isAdmin) {
-            adminButtons.setVisibility(View.VISIBLE);
-            adminBanner.setVisibility(View.VISIBLE);
-        } else {
-            adminButtons.setVisibility(View.GONE);
-            adminBanner.setVisibility(View.GONE);
-        }
+        // Check admin mode
+        updateAdminMode();
 
-// Delete button
-        btnDelete.setOnClickListener(v -> {
-            if (isAdmin && currentCraft != null) {
-                showDeleteDialog();
+        // Edit button
+        btnEdit.setOnClickListener(v -> {
+            if (AdminSession.isAdmin(this) && currentCraft != null) {
+                Intent intent = new Intent(
+                        this, AddEditCraftActivity.class);
+
+                intent.putExtra(
+                        AddEditCraftActivity.EXTRA_CRAFT_ID,
+                        currentCraft.getId());
+
+                startActivity(intent);
+            } else {
+                updateAdminMode();
             }
         });
 
-// Share button
+        // Delete button
+        btnDelete.setOnClickListener(v -> {
+            if (AdminSession.isAdmin(this) && currentCraft != null) {
+                showDeleteDialog();
+            } else {
+                updateAdminMode();
+            }
+        });
+
+        // Share button
         btnShare.setOnClickListener(v -> {
             if (currentCraft != null) {
                 shareCraft();
@@ -106,8 +120,24 @@ public class CraftDetailActivity extends AppCompatActivity {
             } else {
                 finish();
             }
-
         });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        updateAdminMode();
+    }
+
+    // Update admin controls based on the current session
+    private void updateAdminMode() {
+        boolean isAdmin = AdminSession.isAdmin(this);
+
+        adminButtons.setVisibility(
+                isAdmin ? View.VISIBLE : View.GONE);
+
+        adminBanner.setVisibility(
+                isAdmin ? View.VISIBLE : View.GONE);
     }
 
     private void displayCraft(Craft craft) {
@@ -149,6 +179,7 @@ public class CraftDetailActivity extends AppCompatActivity {
                     R.drawable.default_craft);
         }
     }
+
     private void showDeleteDialog() {
 
         AlertDialog dialog = new AlertDialog.Builder(this)
@@ -156,8 +187,13 @@ public class CraftDetailActivity extends AppCompatActivity {
                 .setMessage(R.string.detail_delete_message)
                 .setPositiveButton(R.string.detail_delete,
                         (d, which) -> {
-                            viewModel.delete(currentCraft);
-                            finish();
+                            if (AdminSession.isAdmin(this)
+                                    && currentCraft != null) {
+                                viewModel.delete(currentCraft);
+                                finish();
+                            } else {
+                                updateAdminMode();
+                            }
                         })
                 .setNegativeButton(R.string.detail_cancel,
                         (d, which) -> d.dismiss())
@@ -170,12 +206,16 @@ public class CraftDetailActivity extends AppCompatActivity {
                     .setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         }
 
+        int primaryColor = ContextCompat.getColor(
+                this, R.color.primary);
+
         dialog.getButton(AlertDialog.BUTTON_POSITIVE)
-                .setTextColor(0xFF991B1F);
+                .setTextColor(primaryColor);
 
         dialog.getButton(AlertDialog.BUTTON_NEGATIVE)
-                .setTextColor(0xFF991B1F);
+                .setTextColor(primaryColor);
     }
+
     private void shareCraft() {
 
         String shareText = currentCraft.getCraftName()
